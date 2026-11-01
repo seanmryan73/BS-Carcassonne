@@ -2,22 +2,23 @@
 
 TillyTally — unofficial score tracker for the Carcassonne board game. Progressive Web App: installable on iOS/Android/desktop, works offline. Hosted on GitHub Pages. Plain HTML/CSS/JS, no build step, no npm, no framework.
 
-> **Agent context.** Lines beginning with `@` are absolute file paths (one per line; paths may
-> contain spaces). Claude Code loads them automatically. All other agents (Codex, Copilot, etc.): read
-> every `@` file now, before doing any work. The *Read before you…* table is **not** loaded up front:
-> open the named note when your task matches the row, before you change anything in that area.
+> **Agent context. Do this first, whichever AI tool you are.** Before any other work, open every file
+> listed under *Read at session start* with your file-read tool. They are **not** loaded automatically.
+> If one cannot be read, tell the user instead of carrying on without it.
+> The *Read before you…* table is read on demand: open the named note when your task matches the row,
+> before you change anything in that area.
 
-## Always loaded
+## Read at session start
 
-@c:\_repos\Obsidian\Notes\Claude\Reference\Author-Version-Standards.md
-@c:\_repos\Obsidian\Notes\Claude\Reference\Core-Rules.md
-@c:\_repos\Obsidian\Notes\Claude\Reference\Core-Rules-Web.md
-@c:\_repos\Obsidian\Notes\Claude\Projects\BS-Carcassonne Claude Context.md
+- `c:\_repos\Obsidian\Notes\Claude\Reference\Core-Rules.md`
+- `c:\_repos\Obsidian\Notes\Claude\Reference\Core-Rules-Web.md`
+- `c:\_repos\Obsidian\Notes\Claude\Projects\BS-Carcassonne Claude Context.md`
 
 ## Read before you…
 
 | Before you… | Read (path under `c:\_repos\Obsidian\Notes\Claude\`) |
 |---|---|
+| create a source file or script, or set a version | `Reference/Author-Version-Standards.md` |
 | change any JS, CSS, the service worker or state handling | `Reference/VanillaJS-PWA-Patterns.md` |
 | change the icon | `Reference/App-Icon-Standards.md` |
 | touch CI or Pages deployment | `Reference/GitHub-Actions-Patterns.md` |
