@@ -45,7 +45,7 @@ function complement(hex) {
 // Two towers with battlements and a lower wall between them, with a pennant flying from the left
 // tower (Carcassonne's pennants) in the ribbon's aqua. The castle grins (Sean, 2026-12-29: "a
 // smiling face with teeth"): round eyes with a glint in the towers, and a wide toothy smile in the
-// wall where the gate was, with aqua eyebrows and lips. Shapes stay 8 units or more, so they
+// wall where the gate was, with aqua lips. Shapes stay 8 units or more, so they
 // still read in the 48px favicon.
 
 const SOLID = [
@@ -71,10 +71,6 @@ const TEETH = [                              // cut to the mouth's shape
   { x: 112, y: 178, w: 11, h: 16, r: 2 },    // bottom row
   { x: 133, y: 178, w: 11, h: 16, r: 2 },
 ];
-const BROWS = [                              // aqua, raised a little at the inside ends (friendly)
-  { ax: 50, ay: 125, bx: 80, by: 119, r: 4.5 },
-  { ax: 176, ay: 119, bx: 206, by: 125, r: 4.5 },
-];
 const LIP = 7;                               // aqua lips: this wide around the mouth
 const FLAG = [[70, 32], [70, 62], [114, 47]];   // pennant, a triangle off the pole
 
@@ -99,11 +95,6 @@ const inCircle = (x, y, c) => Math.hypot(x - c.cx, y - (c.cy + DY)) <= c.r;
 const inMouth = (x, y) =>
   y >= MOUTH.cy + DY && ((x - MOUTH.cx) / MOUTH.rx) ** 2 + ((y - MOUTH.cy - DY) / MOUTH.ry) ** 2 <= 1;
 
-function inCapsule(x, y, c) {
-  const ay = c.ay + DY, by = c.by + DY, dx = c.bx - c.ax, dy = by - ay;
-  const t = Math.max(0, Math.min(1, ((x - c.ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(x - (c.ax + t * dx), y - (ay + t * dy)) <= c.r;
-}
 // The lips: a band along the top of the mouth and a rim round its lower curve
 const LIP_TOP = { x: MOUTH.cx - MOUTH.rx - LIP, y: MOUTH.cy - LIP, w: 2 * (MOUTH.rx + LIP), h: LIP, r: LIP / 2 };
 const inLips = (x, y) => inRoundRect(x, y, LIP_TOP) || (y >= MOUTH.cy + DY &&
@@ -113,7 +104,6 @@ const inLips = (x, y) => inRoundRect(x, y, LIP_TOP) || (y >= MOUTH.cy + DY &&
 function shapeAt(x, y) {
   if (inTriangle(x, y, FLAG)) return 'flag';
   if (!SOLID.some(b => inRoundRect(x, y, b))) return null;
-  if (BROWS.some(c => inCapsule(x, y, c))) return 'flag';
   if (inLips(x, y) && !inMouth(x, y)) return 'flag';
   if (GLINTS.some(c => inCircle(x, y, c))) return 'teeth';
   if (EYES.some(c => inCircle(x, y, c))) return null;
@@ -215,7 +205,6 @@ function svg() {
     <g clip-path="url(#mouth)">
       ${TEETH.map(b => rect(b, TEETH_COLOUR)).join('\n      ')}
     </g>
-    ${BROWS.map(c => `<line x1="${c.ax}" y1="${c.ay + DY}" x2="${c.bx}" y2="${c.by + DY}" stroke="${RIBBON}" stroke-width="${2 * c.r}" stroke-linecap="round"/>`).join('\n    ')}
     <polygon points="${flag}" fill="${RIBBON}"/>
   </g>
   <rect width="256" height="16" fill="${RIBBON}"/>

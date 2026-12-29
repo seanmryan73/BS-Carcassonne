@@ -28,8 +28,6 @@
       <rect x="112" y="181" width="11" height="16" rx="2" fill="#e5e8f7"/>
       <rect x="133" y="181" width="11" height="16" rx="2" fill="#e5e8f7"/>
     </g>
-    <line x1="50" y1="128" x2="80" y2="122" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round"/>
-    <line x1="176" y1="122" x2="206" y2="128" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round"/>
     <polygon points="70,35 70,65 114,50" fill="#2dd4bf"/>
   </g>
   <rect width="256" height="16" fill="#2dd4bf"/>

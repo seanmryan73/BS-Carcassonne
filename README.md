@@ -104,12 +104,12 @@ files:
 
 ```js
 // sw.js
-const CACHE = 'carc-v23';  // ← increment this
+const CACHE = 'carc-v24';  // ← increment this
 ```
 
 ### The icon
 
-The icon is a red castle with two towers and an aqua pennant, grinning with a toothy smile, aqua eyebrows and aqua lips, on near-black with an aqua
+The icon is a red castle with two towers and an aqua pennant, grinning with a toothy smile and aqua lips, on near-black with an aqua
 ribbon along the top and right edges like every BagPipes app icon (vault `App-Icon-Standards.md`):
 the aqua is DarkRoom's, and the castle is its opposite colour. `scripts/make-icons.mjs` draws it and writes every icon file, so never edit them
 by hand:
