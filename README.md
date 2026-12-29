@@ -104,14 +104,14 @@ files:
 
 ```js
 // sw.js
-const CACHE = 'carc-v20';  // ← increment this
+const CACHE = 'carc-v21';  // ← increment this
 ```
 
 ### The icon
 
-The icon is a red castle on near-black with an aqua ribbon on its top and right edges, drawn to the
-BagPipes app icon standard (vault `App-Icon-Standards.md`): the aqua is DarkRoom's, and the castle is
-its opposite colour. `scripts/make-icons.mjs` draws it and writes every icon file, so never edit them
+The icon is a red castle with two towers, a gate and an aqua pennant, on near-black with an aqua
+ribbon along the top and right edges like every BagPipes app icon (vault `App-Icon-Standards.md`):
+the aqua is DarkRoom's, and the castle is its opposite colour. `scripts/make-icons.mjs` draws it and writes every icon file, so never edit them
 by hand:
 
 ```powershell

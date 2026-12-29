@@ -8,10 +8,9 @@
 //
 // Follows the vault's App-Icon-Standards.md (AA Pictogram style, § Mobile icons): a pictogram on
 // the near-black #07070B background, drawn on a 256-unit reference canvas with 4x4 supersampling,
-// and the accent ribbon on the top and right edges in the 180-degree HSL complement of the
-// pictogram's colour, drawn last as a hard edge. Phones crop icons, so the ribbon sits on a square
-// inside the area every mask keeps (the "full" and "adaptive" layouts). Plain Node, no packages:
-// PNGs are written with the built-in zlib.
+// and the accent ribbon flush on the top and right edges in the 180-degree HSL complement of the
+// pictogram's colour, drawn last as a hard edge. Plain Node, no packages: PNGs are written with
+// the built-in zlib.
 
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
@@ -42,23 +41,32 @@ function complement(hex) {
 }
 
 // ── The castle, on the 256-unit reference canvas ──────────────────────────────
-// A keep with four battlements, an arched gate and two windows. Strokes stay 20 units or more, so
-// the detail still reads in the smallest file (the 48px favicon at scale 0.8 is 3px).
+// Two towers with battlements, a lower wall between them with an arched gate, a window slit in
+// each tower, and a pennant flying from the left tower (Carcassonne's pennants) in the ribbon's
+// aqua. Shapes stay 8 units or more, so the detail still reads in the 48px favicon.
 
-const DY = -14; // centres the castle (its box is y 64..220) on the canvas
 const SOLID = [
-  { x: 48, y: 108, w: 160, h: 112, r: 6 },   // keep
-  { x: 48, y: 64, w: 28, h: 56, r: 5 },      // battlements
-  { x: 92, y: 64, w: 28, h: 56, r: 5 },
-  { x: 136, y: 64, w: 28, h: 56, r: 5 },
-  { x: 180, y: 64, w: 28, h: 56, r: 5 },
+  { x: 40, y: 92, w: 52, h: 128, r: 4 },     // left tower
+  { x: 164, y: 92, w: 52, h: 128, r: 4 },    // right tower
+  { x: 40, y: 70, w: 18, h: 30, r: 4 },      // tower battlements
+  { x: 74, y: 70, w: 18, h: 30, r: 4 },
+  { x: 164, y: 70, w: 18, h: 30, r: 4 },
+  { x: 198, y: 70, w: 18, h: 30, r: 4 },
+  { x: 88, y: 124, w: 80, h: 96, r: 0 },     // wall
+  { x: 101, y: 106, w: 18, h: 24, r: 4 },    // wall battlements
+  { x: 137, y: 106, w: 18, h: 24, r: 4 },
+  { x: 62, y: 30, w: 8, h: 70, r: 3 },       // flag pole
 ];
 const HOLES = [
-  { x: 104, y: 168, w: 48, h: 56, r: 0 },    // gate, square part (runs past the base)
-  { x: 70, y: 138, w: 20, h: 32, r: 4 },     // windows
-  { x: 166, y: 138, w: 20, h: 32, r: 4 },
+  { x: 108, y: 176, w: 40, h: 46, r: 0 },    // gate, square part (runs past the base)
+  { x: 60, y: 124, w: 12, h: 30, r: 6 },     // window slits
+  { x: 184, y: 124, w: 12, h: 30, r: 6 },
 ];
-const GATE_TOP = { cx: 128, cy: 168, r: 24 }; // gate, round top
+const GATE_TOP = { cx: 128, cy: 176, r: 20 }; // gate, round top
+const FLAG = [[70, 32], [70, 62], [114, 47]];   // pennant, a triangle off the pole
+
+// Centre the whole picture (pole top to base) on the canvas
+const TOP = 30, BOTTOM = 220, DY = 128 - (TOP + BOTTOM) / 2;
 
 function inRoundRect(x, y, b) {
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2 + DY;
@@ -67,42 +75,50 @@ function inRoundRect(x, y, b) {
   return Math.abs(x - cx) <= b.w / 2 && Math.abs(y - cy) <= b.h / 2 && Math.hypot(qx, qy) <= b.r;
 }
 
-function inCastle(x, y) {
-  if (!SOLID.some(b => inRoundRect(x, y, b))) return false;
-  if (HOLES.some(b => inRoundRect(x, y, b))) return false;
-  return Math.hypot(x - GATE_TOP.cx, y - (GATE_TOP.cy + DY)) > GATE_TOP.r;
+function inTriangle(x, y, [[ax, ay], [bx, by], [cx, cy]]) {
+  ay += DY; by += DY; cy += DY;
+  const s = (px, py, qx, qy, rx, ry) => (px - rx) * (qy - ry) - (qx - rx) * (py - ry);
+  const d1 = s(x, y, ax, ay, bx, by), d2 = s(x, y, bx, by, cx, cy), d3 = s(x, y, cx, cy, ax, ay);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 
-// ── Layouts (App-Icon-Standards.md § Mobile icons) ────────────────────────────
+// What a sample point shows: 'flag', 'castle' or nothing (the background)
+function shapeAt(x, y) {
+  if (inTriangle(x, y, FLAG)) return 'flag';
+  if (!SOLID.some(b => inRoundRect(x, y, b))) return null;
+  if (HOLES.some(b => inRoundRect(x, y, b))) return null;
+  return Math.hypot(x - GATE_TOP.cx, y - (GATE_TOP.cy + DY)) > GATE_TOP.r ? 'castle' : null;
+}
 
-const LAYOUTS = {
-  full: { scale: 0.8, half: 0.40, stripe: 0.035 },      // iOS, favicon, the website card
-  adaptive: { scale: 0.42, half: 0.22, stripe: 0.02 },  // Android maskable icon
-};
+// ── Drawing ───────────────────────────────────────────────────────────────────
+// The ribbon follows the standard's Border Accent rule, as on every other BagPipes icon: the top
+// rows and right columns, flush to the edges, max(1, round(size / 16)) px thick, drawn last.
+// (Sean, 2026-12-29: "all the way to the right and top", like the others. The § Mobile icons inset
+// layout was tried first; an iPhone's rounded corners trim the ribbon's ends a little.)
+
+const SCALE = { full: 0.8, adaptive: 0.5 }; // adaptive: Android crops it to its own shape
 
 function draw(size, layoutName) {
-  const { scale, half, stripe } = LAYOUTS[layoutName];
-  const bg = hexToRgb(BACKGROUND), fg = hexToRgb(CASTLE), ribbon = hexToRgb(RIBBON);
+  const scale = SCALE[layoutName];
+  const bg = hexToRgb(BACKGROUND), colours = { castle: hexToRgb(CASTLE), flag: hexToRgb(RIBBON) };
+  const ribbon = hexToRgb(RIBBON);
+  const band = Math.max(1, Math.round(size / 16));
   const px = new Uint8Array(size * size * 4);
   const S = 4;
-  const lo = (0.5 - half) * size, hi = (0.5 + half) * size, band = stripe * size;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      let cover = 0;
+      // Each sample adds the colour it lands on; the average is the pixel (multi-colour AA)
+      const sum = [0, 0, 0];
       for (let sy = 0; sy < S; sy++) {
         for (let sx = 0; sx < S; sx++) {
-          // canvas position -> reference units, with the pictogram scaled about the centre
           const u = 128 + (((x + (sx + 0.5) / S) / size) * 256 - 128) / scale;
           const v = 128 + (((y + (sy + 0.5) / S) / size) * 256 - 128) / scale;
-          if (inCastle(u, v)) cover++;
+          const c = colours[shapeAt(u, v)] ?? bg;
+          for (let i = 0; i < 3; i++) sum[i] += c[i];
         }
       }
-      const t = cover / (S * S);
-      let c = bg.map((b, i) => Math.round(b + (fg[i] - b) * t));
-      // The ribbon: top and right edges of the inset square, hard edged, drawn last
-      const cx = x + 0.5, cy = y + 0.5;
-      const inSquare = cx >= lo && cx <= hi && cy >= lo && cy <= hi;
-      if (inSquare && (cy <= lo + band || cx >= hi - band)) c = ribbon;
+      let c = sum.map(v => Math.round(v / (S * S)));
+      if (y < band || x >= size - band) c = ribbon;
       px.set([...c, 255], (y * size + x) * 4);
     }
   }
@@ -145,21 +161,20 @@ function png(size, rgba) {
 // ── SVG (the same geometry, full layout) ──────────────────────────────────────
 
 function svg() {
-  const { scale, half, stripe } = LAYOUTS.full;
   const rect = (b, fill) =>
     `<rect x="${b.x}" y="${b.y + DY}" width="${b.w}" height="${b.h}"${b.r ? ` rx="${b.r}"` : ''} fill="${fill}"/>`;
-  const n = v => +v.toFixed(2);
-  const lo = n((0.5 - half) * 256), side = n(2 * half * 256), band = n(stripe * 256);
+  const flag = FLAG.map(([x, y]) => `${x},${y + DY}`).join(' ');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="TillyTally icon">
   <!-- Written by scripts/make-icons.mjs; edit that script, not this file. -->
   <rect width="256" height="256" fill="${BACKGROUND}"/>
-  <g transform="translate(128 128) scale(${scale}) translate(-128 -128)">
+  <g transform="translate(128 128) scale(${SCALE.full}) translate(-128 -128)">
     ${SOLID.map(b => rect(b, CASTLE)).join('\n    ')}
     ${HOLES.map(b => rect(b, BACKGROUND)).join('\n    ')}
     <circle cx="${GATE_TOP.cx}" cy="${GATE_TOP.cy + DY}" r="${GATE_TOP.r}" fill="${BACKGROUND}"/>
+    <polygon points="${flag}" fill="${RIBBON}"/>
   </g>
-  <rect x="${lo}" y="${lo}" width="${side}" height="${band}" fill="${RIBBON}"/>
-  <rect x="${n(lo + side - band)}" y="${lo}" width="${band}" height="${side}" fill="${RIBBON}"/>
+  <rect width="256" height="16" fill="${RIBBON}"/>
+  <rect x="240" width="16" height="256" fill="${RIBBON}"/>
 </svg>
 `;
 }
