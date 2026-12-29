@@ -1,22 +1,48 @@
 # TillyTally — Unofficial Scoring for Carcassonne
 ![CI](https://github.com/seanmryan73/BS-Carcassonne/actions/workflows/ci.yml/badge.svg)
 
-Installable PWA score tracker for the Carcassonne board game. Runs in the browser, works offline, can be added to the home screen on iOS/Android.
+A score tracker for the Carcassonne board game, made for your phone at the table. It runs in the
+browser, works offline, and can be added to the home screen on iPhone and Android.
 
 **Live:** https://seanmryan73.github.io/BS-Carcassonne/
 
 ---
 
+## Made for phones
+
+TillyTally is built phone-first: it is used in portrait on a phone held at the table, and that is
+the screen every change is designed and checked for. A desktop browser works, but it is not the
+target.
+
+- Portrait only, from a small phone (320 px wide) up; nothing scrolls sideways.
+- Buttons are big enough for a thumb (44 px or more).
+- Pinned and full-screen parts stay clear of the notch and the home bar.
+- Zoom is turned off so a quick double tap never zooms the page.
+
 ## Features
 
-- **2–6 players** with custom names and color dots
-- **Full Carcassonne scoring** — City, Road, Monastery, Farm, Pig Farm, and manual Other
-- **Expansion support** — Cathedral (cities), Inn (roads), Pig Farm scoring
-- **Score sheet** — guided multi-step wizard for logging each feature
-- **Event log** with Undo (removes the last scored event)
-- **3D CSS dice roller** — tap 🎲 any time during a game
-- **Persistent state** — game survives page refresh via `localStorage`
-- **Offline / installable** — service worker caches all assets; install to home screen
+- **2 to 8 players** from a saved roster: turn each player on or off, rename them, pick their color,
+  and add or remove guests. The roster is kept between games.
+- **Scorecard with gaps to the leader:** each player's card shows their total, and every player
+  behind the leader also shows a small number under it for how far behind they are (for example
+  **−10**). The leader, and anyone tied for the lead, shows none. It updates with every score.
+- **Full Carcassonne scoring:** City, Road, Monastery (several at once), Farm, Pig Farm, and Other
+  for anything else.
+- **Expansions:** Cathedral (cities), Inn (roads) and Pig Farm scoring.
+- **Score sheet:** a step-by-step sheet for each score, with "Same as Last" to repeat the last one.
+- **Score log:** every score with when it was made; edit or delete any entry, or Undo the last one.
+- **Dice roller and Bridge Randomizer** on the setup screen (the dice also from the scoreboard).
+- **Keeps the screen on** during a game where the phone allows it.
+- **Game over** screen with final rankings and a breakdown per player.
+- **Nothing is lost on refresh:** the game and roster are saved in the browser (`localStorage`).
+- **Offline and installable:** the service worker caches the app; add it to your home screen.
+
+## Look
+
+The app uses the **DarkRoom** theme from the BagPipes palettes (the same colors as the BagPipes
+website): mid-grey surfaces, a sage accent and pale highlight colors. The eight player colors were
+picked to stay apart from each other and to be readable as text on DarkRoom (at least 4.5:1).
+Games saved with the older light-theme colors switch to the new ones when the app opens.
 
 ---
 
@@ -48,7 +74,7 @@ Installable PWA score tracker for the Carcassonne board game. Runs in the browse
 | Hosting | GitHub Pages |
 | Build step | None |
 
-No npm, no framework, no bundler. Edit files directly and push — GitHub Pages serves them as-is.
+No npm, no framework, no bundler. Edit files directly and push; GitHub Pages serves them as-is.
 
 ---
 
@@ -62,26 +88,35 @@ python -m http.server 8080
 # then open http://localhost:8080
 ```
 
+Check every change at a phone size first: in the browser's device toolbar, try a small phone
+(375 × 667) and a large one (390 × 844), with 2, 6 and 8 players. Then try it on a real phone.
+
+### Version
+
+The version is the `APP_VERSION` constant at the top of `app.js`, in the `YYYY.MMDD.N` form
+(`2026.1229.0`, then `2026.1229.1` for a second release that day). The setup screen shows it at the
+bottom, read from that same constant, so there is only one place to change. CI checks its shape.
+
+### Service worker cache
+
+When any cached file changes, bump the `CACHE` constant in `sw.js` so returning users get the new
+files:
+
+```js
+// sw.js
+const CACHE = 'carc-v19';  // ← increment this
+```
+
 ### Updating the icon
 
 1. Edit `icon.svg`.
 2. Open `generate-icons.html` in a browser.
 3. Download the generated PNGs and replace `icons/icon-192.png` and `icons/icon-512.png`.
 
-### Service worker cache
-
-When any asset changes, bump the `CACHE` constant in `sw.js` so returning users get updated files:
-
-```js
-// sw.js
-const CACHE = 'carc-v4';  // ← increment this
-```
-
 ---
 
 ## Deploy
 
-Push to `main` — GitHub Pages picks it up automatically (no CI required).
+Push to `main` and GitHub Pages picks it up automatically (no CI required).
 
-**Author:** Sean Ryan — seanmryan@gmail.com  
-**Company:** BagPipes
+**Author:** Sean Ryan · **Company:** BagPipes · **Questions or problems:** [GitHub Issues](https://github.com/seanmryan73/BS-Carcassonne/issues)
