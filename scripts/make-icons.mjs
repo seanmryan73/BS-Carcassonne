@@ -26,6 +26,7 @@ const BACKGROUND = '#07070b';
 // is its 180-degree HSL complement, so the ribbon is the castle's complement as the standard asks.
 const RIBBON = '#2dd4bf';
 const CASTLE = complement(RIBBON); // #d42d42
+const TEETH_COLOUR = '#e5e8f7'; // DarkRoom's text colour: the teeth and the glint in the eyes
 
 function hexToRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 
@@ -41,9 +42,10 @@ function complement(hex) {
 }
 
 // ── The castle, on the 256-unit reference canvas ──────────────────────────────
-// Two towers with battlements, a lower wall between them with an arched gate, a window slit in
-// each tower, and a pennant flying from the left tower (Carcassonne's pennants) in the ribbon's
-// aqua. Shapes stay 8 units or more, so the detail still reads in the 48px favicon.
+// Two towers with battlements and a lower wall between them, with a pennant flying from the left
+// tower (Carcassonne's pennants) in the ribbon's aqua. The castle grins (Sean, 2026-12-29: "a
+// smiling face with teeth"): round eyes with a glint in the towers, and a wide toothy smile in the
+// wall where the gate was. Shapes stay 8 units or more, so they still read in the 48px favicon.
 
 const SOLID = [
   { x: 40, y: 92, w: 52, h: 128, r: 4 },     // left tower
@@ -57,12 +59,17 @@ const SOLID = [
   { x: 137, y: 106, w: 18, h: 24, r: 4 },
   { x: 62, y: 30, w: 8, h: 70, r: 3 },       // flag pole
 ];
-const HOLES = [
-  { x: 108, y: 176, w: 40, h: 46, r: 0 },    // gate, square part (runs past the base)
-  { x: 60, y: 124, w: 12, h: 30, r: 6 },     // window slits
-  { x: 184, y: 124, w: 12, h: 30, r: 6 },
+const EYES = [{ cx: 66, cy: 146, r: 13 }, { cx: 190, cy: 146, r: 13 }];
+const GLINTS = [{ cx: 71, cy: 140, r: 4.5 }, { cx: 195, cy: 140, r: 4.5 }];
+const MOUTH = { cx: 128, cy: 160, rx: 36, ry: 32 }; // the lower half of this ellipse
+const TEETH = [                              // cut to the mouth's shape
+  { x: 101, y: 160, w: 11, h: 13, r: 2 },    // top row
+  { x: 115, y: 160, w: 11, h: 13, r: 2 },
+  { x: 129, y: 160, w: 11, h: 13, r: 2 },
+  { x: 143, y: 160, w: 11, h: 13, r: 2 },
+  { x: 112, y: 178, w: 11, h: 16, r: 2 },    // bottom row
+  { x: 133, y: 178, w: 11, h: 16, r: 2 },
 ];
-const GATE_TOP = { cx: 128, cy: 176, r: 20 }; // gate, round top
 const FLAG = [[70, 32], [70, 62], [114, 47]];   // pennant, a triangle off the pole
 
 // Centre the whole picture (pole top to base) on the canvas
@@ -82,12 +89,18 @@ function inTriangle(x, y, [[ax, ay], [bx, by], [cx, cy]]) {
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
 
-// What a sample point shows: 'flag', 'castle' or nothing (the background)
+const inCircle = (x, y, c) => Math.hypot(x - c.cx, y - (c.cy + DY)) <= c.r;
+const inMouth = (x, y) =>
+  y >= MOUTH.cy + DY && ((x - MOUTH.cx) / MOUTH.rx) ** 2 + ((y - MOUTH.cy - DY) / MOUTH.ry) ** 2 <= 1;
+
+// What a sample point shows: 'flag', 'teeth', 'castle' or nothing (the background)
 function shapeAt(x, y) {
   if (inTriangle(x, y, FLAG)) return 'flag';
   if (!SOLID.some(b => inRoundRect(x, y, b))) return null;
-  if (HOLES.some(b => inRoundRect(x, y, b))) return null;
-  return Math.hypot(x - GATE_TOP.cx, y - (GATE_TOP.cy + DY)) > GATE_TOP.r ? 'castle' : null;
+  if (GLINTS.some(c => inCircle(x, y, c))) return 'teeth';
+  if (EYES.some(c => inCircle(x, y, c))) return null;
+  if (inMouth(x, y)) return TEETH.some(b => inRoundRect(x, y, b)) ? 'teeth' : null;
+  return 'castle';
 }
 
 // ── Drawing ───────────────────────────────────────────────────────────────────
@@ -100,7 +113,8 @@ const SCALE = { full: 0.8, adaptive: 0.5 }; // adaptive: Android crops it to its
 
 function draw(size, layoutName) {
   const scale = SCALE[layoutName];
-  const bg = hexToRgb(BACKGROUND), colours = { castle: hexToRgb(CASTLE), flag: hexToRgb(RIBBON) };
+  const bg = hexToRgb(BACKGROUND);
+  const colours = { castle: hexToRgb(CASTLE), flag: hexToRgb(RIBBON), teeth: hexToRgb(TEETH_COLOUR) };
   const ribbon = hexToRgb(RIBBON);
   const band = Math.max(1, Math.round(size / 16));
   const px = new Uint8Array(size * size * 4);
@@ -164,13 +178,21 @@ function svg() {
   const rect = (b, fill) =>
     `<rect x="${b.x}" y="${b.y + DY}" width="${b.w}" height="${b.h}"${b.r ? ` rx="${b.r}"` : ''} fill="${fill}"/>`;
   const flag = FLAG.map(([x, y]) => `${x},${y + DY}`).join(' ');
+  const circle = (c, fill) => `<circle cx="${c.cx}" cy="${c.cy + DY}" r="${c.r}" fill="${fill}"/>`;
+  const { cx, cy, rx, ry } = MOUTH;
+  const mouth = `M ${cx - rx} ${cy + DY} A ${rx} ${ry} 0 0 0 ${cx + rx} ${cy + DY} Z`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="TillyTally icon">
   <!-- Written by scripts/make-icons.mjs; edit that script, not this file. -->
   <rect width="256" height="256" fill="${BACKGROUND}"/>
   <g transform="translate(128 128) scale(${SCALE.full}) translate(-128 -128)">
     ${SOLID.map(b => rect(b, CASTLE)).join('\n    ')}
-    ${HOLES.map(b => rect(b, BACKGROUND)).join('\n    ')}
-    <circle cx="${GATE_TOP.cx}" cy="${GATE_TOP.cy + DY}" r="${GATE_TOP.r}" fill="${BACKGROUND}"/>
+    ${EYES.map(c => circle(c, BACKGROUND)).join('\n    ')}
+    ${GLINTS.map(c => circle(c, TEETH_COLOUR)).join('\n    ')}
+    <clipPath id="mouth"><path d="${mouth}"/></clipPath>
+    <path d="${mouth}" fill="${BACKGROUND}"/>
+    <g clip-path="url(#mouth)">
+      ${TEETH.map(b => rect(b, TEETH_COLOUR)).join('\n      ')}
+    </g>
     <polygon points="${flag}" fill="${RIBBON}"/>
   </g>
   <rect width="256" height="16" fill="${RIBBON}"/>
