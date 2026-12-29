@@ -104,14 +104,30 @@ files:
 
 ```js
 // sw.js
-const CACHE = 'carc-v19';  // ← increment this
+const CACHE = 'carc-v20';  // ← increment this
 ```
 
-### Updating the icon
+### The icon
 
-1. Edit `icon.svg`.
-2. Open `generate-icons.html` in a browser.
-3. Download the generated PNGs and replace `icons/icon-192.png` and `icons/icon-512.png`.
+The icon is a red castle on near-black with an aqua ribbon on its top and right edges, drawn to the
+BagPipes app icon standard (vault `App-Icon-Standards.md`): the aqua is DarkRoom's, and the castle is
+its opposite colour. `scripts/make-icons.mjs` draws it and writes every icon file, so never edit them
+by hand:
+
+```powershell
+node scripts/make-icons.mjs
+```
+
+| File | Size | Used for |
+|------|------|----------|
+| `icons/apple-touch-icon.png` | 180 | iPhone and iPad home screen |
+| `icons/icon-192.png`, `icons/icon-512.png` | 192, 512 | Android, Windows and other installs |
+| `icons/icon-maskable-512.png` | 512 | Android, which crops it to its own shape |
+| `icons/favicon-48.png`, `icon.svg` | 48, any | browser tab |
+
+When the icon changes, also bump the `?v=` on the icon links in `index.html` and the service worker
+cache, and copy `icon.svg` to the BagPipes site (`figures/tillytally/icon.svg`). An iPhone keeps the
+old home-screen icon until the shortcut is removed and added again.
 
 ---
 
