@@ -1,4 +1,4 @@
-const APP_VERSION = '2026.1229.3';
+const APP_VERSION = '2026.1229.4';
 const STORAGE_KEY = 'carc_game';
 // Player colours for the DarkRoom theme. Each one is used as text on the page and on the cards,
 // so each is at least 4.5:1 on --bg (#404040) and 5.3:1 on --surface (#353535). Order matches
