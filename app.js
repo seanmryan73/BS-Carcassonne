@@ -1,6 +1,12 @@
-const APP_VERSION = '2026.10.09';
+const APP_VERSION = '2026.1229.0';
 const STORAGE_KEY = 'carc_game';
-const PLAYER_COLORS = ['#e91e8c', '#2980b9', '#2c3e50', '#f39c12', '#27ae60', '#c0392b', '#8e44ad', '#16a085'];
+// Player colours for the DarkRoom theme. Each one is used as text on the page and on the cards,
+// so each is at least 4.5:1 on --bg (#404040) and 5.3:1 on --surface (#353535). Order matches
+// OLD_PLAYER_COLORS: pink, blue, yellow (was a dark navy), orange, green, red, purple, teal.
+const PLAYER_COLORS = ['#ff80d5', '#6cb8ff', '#ece35a', '#ffb347', '#8be38f', '#ff8a7e', '#b79dff', '#3dd6c6'];
+// The light theme's colours, up to 2026.10.09. Saved rosters and games still hold them, and the
+// darker ones can't be read on DarkRoom, so loadState() swaps each for its new colour.
+const OLD_PLAYER_COLORS = ['#e91e8c', '#2980b9', '#2c3e50', '#f39c12', '#27ae60', '#c0392b', '#8e44ad', '#16a085'];
 const DEFAULT_NAMES = ['Sean', 'Casey', 'Ted', 'Jim', 'Greg', 'Logan'];
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = PLAYER_COLORS.length;
@@ -39,8 +45,14 @@ function loadState() {
       if (!state.roster || !state.roster.length) {
         state.roster = defaultRoster();
       }
+      [...state.roster, ...(state.players || [])].forEach(p => { p.color = newColor(p.color); });
     }
   } catch (e) { /* ignore */ }
+}
+
+function newColor(color) {
+  const i = OLD_PLAYER_COLORS.indexOf(String(color).toLowerCase());
+  return i >= 0 ? PLAYER_COLORS[i] : color;
 }
 
 function saveState() {
@@ -96,6 +108,13 @@ function playerColor(id) {
 
 function sortedPlayers() {
   return [...state.players].sort((a, b) => playerTotal(b.id) - playerTotal(a.id));
+}
+
+// How far each player is behind the leader: 0 for the leader and anyone tied with them.
+// Carcassonne's highest score wins, so the leader is the highest total.
+function pointsBehind(id) {
+  const top = Math.max(...state.players.map(p => playerTotal(p.id)));
+  return top - playerTotal(id);
 }
 
 // ── Dispatch ──────────────────────────────────────────────────────────────────
@@ -211,13 +230,22 @@ function renderSetup() {
 // ── Render: scoreboard ────────────────────────────────────────────────────────
 
 function renderScoreboard() {
-  const sorted = [...state.players].sort((a, b) => playerTotal(b.id) - playerTotal(a.id));
-  const cards = sorted.map(p => `
+  const sorted = sortedPlayers();
+  const cards = sorted.map(p => {
+    const total = playerTotal(p.id);
+    const behind = pointsBehind(p.id);
+    // The leader's line stays empty (but keeps its height) so every score sits at the same level.
+    const gap = behind > 0
+      ? `<span class="card-gap">−${behind}</span>`
+      : `<span class="card-gap" aria-hidden="true"></span>`;
+    return `
     <button type="button" class="score-card" style="--player-color:${p.color}"
             data-action="open-sheet-for-player" data-player-id="${p.id}">
       <span class="card-name">${escHtml(p.name)}</span>
-      <span class="card-score">${playerTotal(p.id)}</span>
-    </button>`).join('');
+      <span class="card-score">${total}</span>
+      ${gap}
+    </button>`;
+  }).join('');
 
   const hasEvents = state.events.length > 0;
 
@@ -246,10 +274,13 @@ function renderScoreboard() {
     ? `<div class="empty-log"><p>No scores yet.</p><p>Tap a name to log a score.</p></div>`
     : '';
 
+  const rows = Math.ceil(state.players.length / 3);
+  const many = rows > 2;
+
   return `
     <div class="screen scoreboard-screen">
-      <header class="score-header">
-        <div class="score-grid">${cards}</div>
+      <header class="score-header${many ? ' score-header--many' : ''}">
+        <div class="score-grid${many ? ' score-grid--many' : ''}" style="--rows:${rows}">${cards}</div>
         <div class="header-actions">
           <button class="btn-icon" data-action="undo" ${!hasEvents ? 'disabled' : ''}>↩</button>
           <button class="btn-icon btn-roll" data-action="roll-dice" id="roll-btn">🎲</button>
@@ -287,7 +318,7 @@ function renderEnded() {
       </div>`).join('');
 
     return `
-      <div class="ranking-card ${isWinner ? 'winner' : ''}" style="--player-color:${p.color}" style="animation-delay:${i * 0.12}s">
+      <div class="ranking-card ${isWinner ? 'winner' : ''}" style="--player-color:${p.color};animation-delay:${i * 0.12}s">
         <div class="ranking-header">
           <span class="ranking-medal">${medal}</span>
           <div class="ranking-dot"></div>
@@ -569,7 +600,8 @@ function showColorPicker(idx) {
   if (dot) {
     const rect = dot.getBoundingClientRect();
     popup.style.top = (rect.bottom + 8) + 'px';
-    popup.style.left = Math.min(rect.left, window.innerWidth - 240) + 'px';
+    // Keep the whole popup on screen: it is wider than 240px with 8 colours.
+    popup.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - popup.offsetWidth - 8)) + 'px';
   }
 }
 

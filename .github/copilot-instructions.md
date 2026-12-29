@@ -21,3 +21,4 @@ TillyTally — unofficial Carcassonne score tracker. Vanilla JS PWA, no build st
 - **`localStorage` key** — game state is persisted as `carc_game`. Do not rename this key (breaks existing saves).
 - **Phases:** `setup` → `playing` → `ended`. All UI branches on `state.phase`.
 - **No external dependencies** — do not add CDN links or npm packages.
+- **Phone-first** — the app is used in portrait on a phone. Check every change at 320, 375 and 390 px wide with 2, 6 and 8 players: no sideways scroll, touch targets 44px or more. `AGENTS.md` has the details (theme, player colours, the gap-to-leader scorecard) and wins where this file differs.
