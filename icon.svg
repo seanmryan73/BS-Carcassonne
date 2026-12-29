@@ -2,16 +2,34 @@
   <!-- Written by scripts/make-icons.mjs; edit that script, not this file. -->
   <rect width="256" height="256" fill="#07070b"/>
   <g transform="translate(128 128) scale(0.8) translate(-128 -128)">
-    <rect x="48" y="94" width="160" height="112" rx="6" fill="#d42d42"/>
-    <rect x="48" y="50" width="28" height="56" rx="5" fill="#d42d42"/>
-    <rect x="92" y="50" width="28" height="56" rx="5" fill="#d42d42"/>
-    <rect x="136" y="50" width="28" height="56" rx="5" fill="#d42d42"/>
-    <rect x="180" y="50" width="28" height="56" rx="5" fill="#d42d42"/>
-    <rect x="104" y="154" width="48" height="56" fill="#07070b"/>
-    <rect x="70" y="124" width="20" height="32" rx="4" fill="#07070b"/>
-    <rect x="166" y="124" width="20" height="32" rx="4" fill="#07070b"/>
-    <circle cx="128" cy="154" r="24" fill="#07070b"/>
+    <rect x="40" y="95" width="52" height="128" rx="4" fill="#d42d42"/>
+    <rect x="164" y="95" width="52" height="128" rx="4" fill="#d42d42"/>
+    <rect x="40" y="73" width="18" height="30" rx="4" fill="#d42d42"/>
+    <rect x="74" y="73" width="18" height="30" rx="4" fill="#d42d42"/>
+    <rect x="164" y="73" width="18" height="30" rx="4" fill="#d42d42"/>
+    <rect x="198" y="73" width="18" height="30" rx="4" fill="#d42d42"/>
+    <rect x="88" y="127" width="80" height="96" fill="#d42d42"/>
+    <rect x="101" y="109" width="18" height="24" rx="4" fill="#d42d42"/>
+    <rect x="137" y="109" width="18" height="24" rx="4" fill="#d42d42"/>
+    <rect x="62" y="33" width="8" height="70" rx="3" fill="#d42d42"/>
+    <circle cx="66" cy="149" r="13" fill="#07070b"/>
+    <circle cx="190" cy="149" r="13" fill="#07070b"/>
+    <circle cx="71" cy="143" r="4.5" fill="#e5e8f7"/>
+    <circle cx="195" cy="143" r="4.5" fill="#e5e8f7"/>
+    <rect x="85" y="156" width="86" height="7" rx="3.5" fill="#2dd4bf"/>
+    <path d="M 85 163 A 43 39 0 0 0 171 163 Z" fill="#2dd4bf"/>
+    <clipPath id="mouth"><path d="M 92 163 A 36 32 0 0 0 164 163 Z"/></clipPath>
+    <path d="M 92 163 A 36 32 0 0 0 164 163 Z" fill="#07070b"/>
+    <g clip-path="url(#mouth)">
+      <rect x="101" y="163" width="11" height="13" rx="2" fill="#e5e8f7"/>
+      <rect x="115" y="163" width="11" height="13" rx="2" fill="#e5e8f7"/>
+      <rect x="129" y="163" width="11" height="13" rx="2" fill="#e5e8f7"/>
+      <rect x="143" y="163" width="11" height="13" rx="2" fill="#e5e8f7"/>
+      <rect x="112" y="181" width="11" height="16" rx="2" fill="#e5e8f7"/>
+      <rect x="133" y="181" width="11" height="16" rx="2" fill="#e5e8f7"/>
+    </g>
+    <polygon points="70,35 70,65 114,50" fill="#2dd4bf"/>
   </g>
-  <rect x="25.6" y="25.6" width="204.8" height="8.96" fill="#2dd4bf"/>
-  <rect x="221.44" y="25.6" width="8.96" height="204.8" fill="#2dd4bf"/>
+  <rect width="256" height="16" fill="#2dd4bf"/>
+  <rect x="240" width="16" height="256" fill="#2dd4bf"/>
 </svg>

@@ -1,4 +1,4 @@
-const CACHE = 'carc-v20';
+const CACHE = 'carc-v24';
 const ASSETS = [
   './',
   './index.html',
