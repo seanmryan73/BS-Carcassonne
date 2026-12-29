@@ -1,4 +1,4 @@
-const CACHE = 'carc-v19';
+const CACHE = 'carc-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,10 @@ const ASSETS = [
   './manifest.json',
   './icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-48.png'
 ];
 
 self.addEventListener('install', e => {

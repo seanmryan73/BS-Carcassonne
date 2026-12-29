@@ -11,6 +11,8 @@ jobs:
           test -f app.js
           test -f sw.js
           test -f manifest.json
+          test -f icons/apple-touch-icon.png
+          test -f icons/icon-maskable-512.png
       - name: No touchend handler (cancelling it drops taps on Android)
         run: "! grep -n \"addEventListener('touchend'\" app.js"
       - name: APP_VERSION has YYYY.MMDD.N shape
